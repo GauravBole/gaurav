@@ -886,8 +886,8 @@ body.custom-cursor-enabled {
   
   .botanical-flower-container {
     position: absolute;
-    width: 340px;
-    top: 0;
+    width: 320px;
+    top: 8px;
     left: 0;
     z-index: 1; /* Place behind header/text to act as watermark */
   }
@@ -897,16 +897,15 @@ body.custom-cursor-enabled {
   }
   
   .floating-actions {
-    top: 16px;
+    top: 12px;
     left: auto;
-    right: 18px;
-    width: max-content;
+    right: 16px;
+    width: auto;
     max-width: calc(100vw - 24px);
     min-height: 68px;
-    padding: 14px 0;
+    padding: 0;
     background: transparent;
     border: none;
-    border-radius: 0;
     backdrop-filter: none;
   }
 
@@ -924,10 +923,7 @@ body.custom-cursor-enabled {
   }
 
   .actions-halo {
-    right: 16px;
-    top: 3px;
-    width: 190px;
-    height: 64px;
+    display: none;
   }
 
   .ai-dropdown-content {
@@ -971,7 +967,8 @@ body.custom-cursor-enabled {
 
 @media (max-width: 480px) {
   .botanical-flower-container {
-    width: 250px;
+    width: 230px;
+    top: 10px;
   }
   #botanical-flower {
     -webkit-mask-image: radial-gradient(ellipse 230px 180px at 0 0, rgba(0,0,0,1) 75%, rgba(0,0,0,0) 98%);
@@ -979,10 +976,10 @@ body.custom-cursor-enabled {
   }
   
   .floating-actions {
-    top: 12px;
-    right: 12px;
-    max-width: calc(100vw - 16px);
-    padding: 12px 0;
+    top: 10px;
+    right: 10px;
+    max-width: calc(100vw - 20px);
+    padding: 0;
   }
 
   .action-buttons {
