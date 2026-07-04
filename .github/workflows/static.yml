@@ -31,6 +31,11 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4 # This action is maintained by GitHub and will be updated.
+      - name: Cache-bust CSS and JS
+        run: |
+          ASSET_VERSION="${GITHUB_SHA::7}"
+          sed -i "s|href=\"style.css\"|href=\"style.css?v=${ASSET_VERSION}\"|" index.html
+          sed -i "s|src=\"script.js\"|src=\"script.js?v=${ASSET_VERSION}\"|" index.html
       - name: Setup Pages
         uses: actions/configure-pages@v5 # This action is maintained by GitHub and will be updated.
       - name: Upload artifact
