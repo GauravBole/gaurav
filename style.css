@@ -43,7 +43,11 @@ html {
 body {
   overflow-x: hidden;
   min-height: 100vh;
-  cursor: none; /* Hide default cursor to enable custom cursor */
+  cursor: auto;
+}
+
+body.custom-cursor-enabled {
+  cursor: none;
 }
 
 /* Scrollbar Styling */
@@ -88,8 +92,9 @@ body {
   border-radius: 50%;
   pointer-events: none;
   z-index: 10000;
+  opacity: 0;
   transform: translate(-50%, -50%);
-  transition: transform 0.05s ease-out, background-color 0.3s ease;
+  transition: opacity 0.2s ease, transform 0.05s ease-out, background-color 0.3s ease;
 }
 
 .custom-cursor-ring {
@@ -100,8 +105,14 @@ body {
   border-radius: 50%;
   pointer-events: none;
   z-index: 9999;
+  opacity: 0;
   transform: translate(-50%, -50%);
-  transition: transform 0.15s cubic-bezier(0.25, 1, 0.5, 1), border-color 0.3s ease;
+  transition: opacity 0.2s ease, transform 0.15s cubic-bezier(0.25, 1, 0.5, 1), border-color 0.3s ease;
+}
+
+.custom-cursor-enabled .custom-cursor,
+.custom-cursor-enabled .custom-cursor-ring {
+  opacity: 1;
 }
 
 /* Cursor interaction modifications */
@@ -173,103 +184,196 @@ body {
 }
 
 /* ==========================================================================
-   NAVIGATION BAR
+   FLOATING ACTIONS
    ========================================================================== */
-.navbar {
+.floating-actions {
   position: fixed;
   top: 0;
   right: 0;
-  left: 0;
-  height: 80px;
+  left: auto;
+  min-height: 76px;
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-end;
   align-items: center;
-  padding: 0 80px;
+  padding: 18px 60px;
   z-index: 100;
-  mix-blend-mode: multiply; /* Helps blend links on light sections */
-  transition: padding 0.4s ease, background-color 0.4s ease;
+  overflow: visible;
+  transition: padding 0.4s ease, background-color 0.4s ease, border-color 0.4s ease;
 }
 
-/* Minimal Logo */
-.logo {
-  font-family: var(--font-serif);
-  font-size: 1.5rem;
-  font-weight: 600;
-  color: var(--text-primary);
-  letter-spacing: 0.05em;
-  padding-left: 280px; /* Offset to clear the floating flower container */
+.actions-halo {
+  position: absolute;
+  right: -2px;
+  top: -18px;
+  width: 300px;
+  height: 120px;
+  pointer-events: none;
+  transform-origin: center;
+  animation: haloDrift 9s ease-in-out infinite alternate;
 }
 
-/* Hamburger Menu Controls */
-.menu-toggle {
-  display: none;
+@keyframes haloDrift {
+  0% { transform: translate3d(-4px, 0, 0) scale(0.94); opacity: 0.72; }
+  100% { transform: translate3d(6px, 2px, 0) scale(1.08); opacity: 0.95; }
 }
 
-.hamburger-btn {
-  display: none;
-  flex-direction: column;
-  justify-content: space-between;
-  width: 24px;
-  height: 16px;
-  cursor: pointer;
-  z-index: 110;
-  transition: transform 0.3s ease;
-}
-
-.hamburger-btn span {
-  display: block;
-  width: 100%;
-  height: 2px;
-  background-color: var(--text-primary);
-  border-radius: 1px;
-  transition: transform 0.3s ease, opacity 0.3s ease;
-}
-
-/* Nav Links */
-.nav-links {
+.action-buttons {
   display: flex;
-  gap: 40px;
+  align-items: center;
+  gap: 12px;
+  position: relative;
+  z-index: 1;
 }
 
-.nav-item {
+.action-btn {
   font-family: var(--font-sans);
   font-size: 0.75rem;
   text-transform: uppercase;
-  letter-spacing: 0.18em;
-  font-weight: 500;
+  letter-spacing: 0.12em;
+  font-weight: 600;
   text-decoration: none;
-  color: var(--text-secondary);
+  color: var(--text-primary);
   position: relative;
-  padding: 6px 0;
-  transition: color 0.3s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 9px 14px;
+  border: 1px solid var(--border-light);
+  border-radius: 999px;
+  background: rgba(246, 239, 230, 0.72);
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  overflow: hidden;
+  transition: color 0.3s ease, border-color 0.3s ease, background-color 0.3s ease, transform 0.3s ease;
 }
 
-.nav-item:hover {
-  color: var(--accent-green);
-}
-
-.nav-item::after {
+.action-btn::after {
   content: '';
   position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 0;
-  height: 1px;
-  background-color: var(--accent-green);
-  transition: width 0.3s ease;
+  inset: -45%;
+  background: radial-gradient(circle, rgba(191, 162, 122, 0.18), transparent 54%);
+  opacity: 0;
+  transform: scale(0.55);
+  transition: opacity 0.35s ease, transform 0.35s ease;
+  pointer-events: none;
 }
 
-.nav-item:hover::after {
-  width: 100%;
+.action-icon,
+.menu-icon {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  position: relative;
+  z-index: 1;
+}
+
+.action-icon path,
+.menu-icon path {
+  vector-effect: non-scaling-stroke;
+}
+
+.action-btn > span {
+  position: relative;
+  z-index: 1;
+}
+
+.action-btn:hover,
+.action-btn:focus-visible {
+  color: var(--accent-green);
+  border-color: var(--accent-gold);
+  background: rgba(244, 236, 224, 0.94);
+  outline: none;
+  transform: translateY(-1px);
+}
+
+.action-btn:hover::after,
+.action-btn:focus-visible::after {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.ask-ai-btn .action-icon {
+  animation: iconPulse 2.8s ease-in-out infinite;
+}
+
+@keyframes iconPulse {
+  0%, 100% { transform: rotate(0deg) scale(1); }
+  45% { transform: rotate(8deg) scale(1.12); }
+  70% { transform: rotate(-4deg) scale(1.04); }
 }
 
 /* Scrolled Navbar Modifiers */
-.navbar-scrolled {
-  background-color: rgba(251, 248, 243, 0.9);
-  border-bottom: 1px solid var(--border-light);
-  height: 70px;
-  padding: 0 60px;
-  backdrop-filter: blur(10px);
+.floating-actions-scrolled {
+  background-color: transparent;
+  padding: 12px 60px;
+  backdrop-filter: none;
+}
+
+.ask-ai-dropdown-container {
+  position: relative;
+}
+
+.ai-dropdown-content {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  min-width: 220px;
+  padding: 8px;
+  border: 1px solid var(--border-light);
+  border-radius: 14px;
+  background:
+    radial-gradient(circle at 20% 0%, rgba(15, 107, 71, 0.12), transparent 38%),
+    radial-gradient(circle at 100% 100%, rgba(191, 162, 122, 0.16), transparent 46%),
+    rgba(246, 239, 230, 0.96);
+  box-shadow: 0 16px 36px rgba(142, 116, 86, 0.12);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-6px);
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s ease;
+}
+
+.ask-ai-dropdown-container:hover .ai-dropdown-content,
+.ask-ai-dropdown-container:focus-within .ai-dropdown-content,
+.ask-ai-dropdown-container.open .ai-dropdown-content {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.ai-dropdown-content a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  text-decoration: none;
+  transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.ai-dropdown-content a:hover,
+.ai-dropdown-content a:focus-visible {
+  color: var(--accent-green);
+  background:
+    radial-gradient(circle at 0 50%, rgba(15, 107, 71, 0.08), transparent 48%),
+    var(--bg-primary);
+  outline: none;
+}
+
+.ai-menu-divider {
+  height: 1px;
+  margin: 6px 4px;
+  background-color: var(--border-light);
 }
 
 /* ==========================================================================
@@ -313,6 +417,19 @@ body {
   line-height: 1.1;
   position: sticky;
   top: 120px;
+}
+
+.category-icon,
+.footer-icon {
+  width: 22px;
+  height: 22px;
+  flex: 0 0 auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  color: var(--accent-green);
 }
 
 /* ==========================================================================
@@ -365,6 +482,64 @@ body {
   line-height: 1.5;
   font-style: italic;
   font-weight: 300;
+}
+
+.hero-cta {
+  display: flex;
+  gap: 20px;
+  margin-top: 40px;
+}
+
+.cta-btn {
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--text-primary);
+  display: inline-flex;
+  align-items: center;
+  padding: 12px 28px;
+  border: 1px solid var(--border-light);
+  border-radius: 999px;
+  background: rgba(246, 239, 230, 0.4);
+  backdrop-filter: blur(8px);
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.cta-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at center, rgba(191, 162, 122, 0.15), transparent 70%);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.cta-btn:hover {
+  border-color: var(--accent-gold);
+  transform: translateY(-2px);
+  background: rgba(246, 239, 230, 0.8);
+  color: var(--accent-green);
+}
+
+.cta-btn:hover::after {
+  opacity: 1;
+}
+
+.btn-highlight {
+  background: var(--accent-green);
+  color: #ffffff;
+  border-color: var(--accent-green);
+}
+
+.btn-highlight:hover {
+  background: #0d5a3c;
+  border-color: #0d5a3c;
+  color: #ffffff;
 }
 
 /* Scroll Down Indicator */
@@ -428,6 +603,7 @@ body {
   padding: 40px;
   background-color: var(--bg-secondary);
   border: 1px solid transparent;
+  border-radius: 14px;
   display: flex;
   flex-direction: column;
   gap: 20px;
@@ -446,6 +622,7 @@ body {
   width: 3px;
   height: 100%;
   background-color: var(--accent-gold);
+  border-radius: 14px 0 0 14px;
   transform: scaleY(0);
   transform-origin: bottom;
   transition: transform 0.4s ease;
@@ -508,167 +685,102 @@ body {
   background-color: var(--bg-primary);
   border: 1px solid var(--border-light);
   color: var(--text-secondary);
-  border-radius: 20px;
+  border-radius: 999px;
 }
 
 /* ==========================================================================
-   SECTION: SKILLS
+   SECTION: WHAT I WORK ON (BENTO GRID)
    ========================================================================== */
-.skills-grid {
+.bento-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 40px;
-}
-
-.skill-category {
-  display: flex;
-  flex-direction: column;
+  grid-template-columns: repeat(2, 1fr);
   gap: 20px;
 }
 
-.category-title {
+.bento-item {
+  padding: 30px;
+  background:
+    radial-gradient(circle at 100% 0%, rgba(191, 162, 122, 0.08), transparent 42%),
+    var(--bg-secondary);
+  border: 1px solid var(--border-light);
+  border-radius: 14px;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.bento-item:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 12px 28px rgba(142, 116, 86, 0.06);
+}
+
+.bento-title {
   font-family: var(--font-serif);
-  font-size: 1.45rem;
+  font-size: 1.6rem;
   font-weight: 400;
   color: var(--text-primary);
-  border-bottom: 1px solid var(--border-light);
-  padding-bottom: 10px;
+  margin-bottom: 12px;
 }
 
-.skill-list {
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.skill-list li {
+.bento-desc {
   font-family: var(--font-sans);
-  font-size: 0.88rem;
+  font-size: 0.9rem;
   color: var(--text-secondary);
   font-weight: 300;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  transition: transform 0.2s ease, color 0.2s ease;
+  line-height: 1.6;
 }
 
-.skill-list li::before {
-  content: '';
-  width: 4px;
-  height: 4px;
-  background-color: var(--accent-gold);
-  border-radius: 50%;
-}
-
-.skill-list li:hover {
-  transform: translateX(4px);
-  color: var(--accent-green);
+@media (max-width: 768px) {
+  .bento-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* ==========================================================================
    SECTION: CONTACT & FOOTER
    ========================================================================== */
+.contact-copy {
+  max-width: 720px;
+  margin-bottom: 80px;
+}
+
 .contact-lead {
+  max-width: 560px;
   font-family: var(--font-serif);
-  font-size: 1.5rem;
+  font-size: 1.55rem;
   color: var(--text-primary);
-  margin-bottom: 50px;
+  margin-bottom: 24px;
   font-weight: 300;
   line-height: 1.4;
 }
 
-.contact-form {
-  display: flex;
-  flex-direction: column;
-  gap: 40px;
-  margin-bottom: 80px;
-}
-
-.form-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 40px;
-}
-
-.form-group {
+.email-action {
   position: relative;
-}
-
-.form-group input,
-.form-group textarea {
-  width: 100%;
-  padding: 12px 0;
-  background: transparent;
-  border: none;
-  border-bottom: 1px solid var(--border-light);
-  font-family: var(--font-sans);
-  font-size: 0.95rem;
-  color: var(--text-primary);
-  outline: none;
-  transition: border-color 0.3s ease;
-}
-
-.form-group textarea {
-  resize: none;
-}
-
-.form-group label {
-  position: absolute;
-  left: 0;
-  top: 12px;
-  font-family: var(--font-sans);
-  font-size: 0.9rem;
-  color: var(--text-secondary);
-  pointer-events: none;
-  transition: top 0.3s ease, font-size 0.3s ease, color 0.3s ease;
-}
-
-/* CSS Floating Label Mechanics */
-.form-group input:focus ~ label,
-.form-group input:not(:placeholder-shown) ~ label,
-.form-group textarea:focus ~ label,
-.form-group textarea:not(:placeholder-shown) ~ label {
-  top: -15px;
-  font-size: 0.75rem;
-  color: var(--accent-green);
-}
-
-.form-group input:focus,
-.form-group textarea:focus {
-  border-bottom-color: var(--accent-green);
-}
-
-/* Submit Button */
-.submit-btn {
-  align-self: flex-start;
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 15px;
-  background: transparent;
+  gap: 10px;
+  min-height: 42px;
+  margin-top: 12px;
+  padding: 0 0 8px;
   border: none;
+  border-bottom: 1px solid var(--accent-gold);
+  border-radius: 0;
+  background: transparent;
   color: var(--text-primary);
   font-family: var(--font-sans);
   font-size: 0.85rem;
   text-transform: uppercase;
-  letter-spacing: 0.15em;
+  letter-spacing: 0.11em;
   font-weight: 600;
-  cursor: none;
-  padding: 10px 0;
-  position: relative;
-  transition: color 0.3s ease;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
 }
 
-.submit-btn svg {
-  transition: transform 0.3s ease;
-}
-
-.submit-btn:hover {
+.email-action:hover,
+.email-action:focus-visible {
   color: var(--accent-green);
-}
-
-.submit-btn:hover svg {
-  transform: translateX(8px);
+  border-color: var(--accent-green);
+  outline: none;
+  transform: translateX(3px);
 }
 
 /* Footer Section */
@@ -692,11 +804,19 @@ body {
   letter-spacing: 0.1em;
   text-decoration: none;
   color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border: 1px solid transparent;
+  border-radius: 999px;
   transition: color 0.3s ease;
 }
 
 .footer-link:hover {
   color: var(--accent-green);
+  border-color: var(--border-light);
+  background-color: rgba(246, 239, 230, 0.58);
 }
 
 .copyright {
@@ -732,11 +852,12 @@ body {
     -webkit-mask-image: radial-gradient(ellipse 400px 315px at 0 0, rgba(0,0,0,1) 65%, rgba(0,0,0,0) 95%);
     mask-image: radial-gradient(ellipse 400px 315px at 0 0, rgba(0,0,0,1) 65%, rgba(0,0,0,0) 95%);
   }
-  .navbar {
-    padding: 0 40px;
+  .floating-actions {
+    padding: 16px 40px;
   }
-  .logo {
-    padding-left: 160px;
+
+  .actions-halo {
+    right: 20px;
   }
   .hero-section {
     padding-left: 160px;
@@ -749,6 +870,14 @@ body {
 @media (max-width: 768px) {
   body {
     cursor: auto; /* Fallback on smaller devices */
+  }
+  body.custom-cursor-enabled {
+    cursor: auto;
+  }
+
+  .action-btn,
+  .email-action {
+    cursor: pointer;
   }
   .custom-cursor,
   .custom-cursor-ring {
@@ -767,55 +896,37 @@ body {
     mask-image: radial-gradient(ellipse 320px 250px at 0 0, rgba(0,0,0,1) 70%, rgba(0,0,0,0) 98%);
   }
   
-  .navbar {
-    height: 70px;
-    padding: 0 30px;
-    z-index: 100;
+  .floating-actions {
+    left: 0;
+    min-height: 68px;
+    padding: 14px 30px;
+    background: rgba(244, 236, 224, 0.78);
+    backdrop-filter: blur(8px);
   }
-  .logo {
-    padding-left: 55px; /* Compact padding to match scaled flower */
-    font-size: 1.25rem;
+
+  .action-buttons {
+    width: 100%;
+    justify-content: flex-end;
+    gap: 8px;
   }
-  
-  /* Mobile Menu Drawer Layout */
-  .hamburger-btn {
-    display: flex;
+
+  .action-btn {
+    min-height: 34px;
+    padding: 8px 10px;
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
   }
-  
-  .nav-links {
-    display: flex;
-    position: fixed;
-    top: 0;
-    right: -100%;
-    width: 75%;
-    max-width: 300px;
-    height: 100vh;
-    background-color: var(--bg-secondary);
-    border-left: 1px solid var(--border-light);
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    gap: 30px;
-    z-index: 105;
-    transition: right 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-    box-shadow: -5px 0 25px rgba(0,0,0,0.05);
+
+  .actions-halo {
+    right: 16px;
+    top: 3px;
+    width: 190px;
+    height: 64px;
   }
-  
-  .menu-toggle:checked ~ .nav-links {
-    right: 0;
-  }
-  
-  /* Hamburger Checked Animations */
-  .menu-toggle:checked ~ .hamburger-btn span:nth-child(1) {
-    transform: translateY(7px) rotate(45deg);
-  }
-  
-  .menu-toggle:checked ~ .hamburger-btn span:nth-child(2) {
-    opacity: 0;
-  }
-  
-  .menu-toggle:checked ~ .hamburger-btn span:nth-child(3) {
-    transform: translateY(-7px) rotate(-45deg);
+
+  .ai-dropdown-content {
+    right: auto;
+    left: 0;
   }
   
   .content-wrapper {
@@ -838,10 +949,14 @@ body {
     position: static;
     font-size: 2rem;
   }
-  .form-row {
-    grid-template-columns: 1fr;
-    gap: 30px;
+  .contact-copy {
+    margin-bottom: 60px;
   }
+
+  .contact-lead {
+    font-size: 1.35rem;
+  }
+
   .footer-links {
     flex-wrap: wrap;
     gap: 20px;
@@ -857,12 +972,54 @@ body {
     mask-image: radial-gradient(ellipse 230px 180px at 0 0, rgba(0,0,0,1) 75%, rgba(0,0,0,0) 98%);
   }
   
-  .navbar {
-    padding: 0 20px;
+  .floating-actions {
+    padding: 12px 16px;
   }
-  .logo {
-    padding-left: 45px;
-    font-size: 1.15rem;
+
+  .action-buttons {
+    gap: 6px;
+  }
+
+  .action-btn {
+    width: 36px;
+    min-width: 36px;
+    justify-content: center;
+    padding: 7px 8px;
+    font-size: 0.62rem;
+  }
+
+  .action-btn > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .action-icon {
+    width: 17px;
+    height: 17px;
+  }
+
+  .actions-halo {
+    right: 6px;
+    width: 150px;
+  }
+
+  .ai-dropdown-content {
+    left: auto;
+    right: 0;
+    min-width: 210px;
+  }
+
+  .ai-dropdown-content a span {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip: auto;
+    white-space: normal;
   }
   
   .content-wrapper {
@@ -882,5 +1039,45 @@ body {
   .hero-description {
     font-size: 0.95rem;
     line-height: 1.5;
+  }
+
+  .hero-cta {
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 30px;
+  }
+
+  .cta-btn {
+    padding: 10px 20px;
+    font-size: 0.75rem;
+    justify-content: center;
+    width: 100%;
+    max-width: 200px;
+  }
+
+  .project-title {
+    font-size: 1.7rem;
+  }
+
+  .bento-item {
+    padding: 25px;
+  }
+
+  .bento-title {
+    font-size: 1.4rem;
+  }
+
+  .contact-lead {
+    font-size: 1.18rem;
+  }
+
+  .email-action {
+    max-width: 100%;
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+  }
+
+  .email-action span {
+    overflow-wrap: anywhere;
   }
 }
