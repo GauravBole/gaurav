@@ -6,7 +6,7 @@
 document.addEventListener('DOMContentLoaded', () => {
   initCustomCursor();
   initScrollEffects();
-  initMobileMenu();
+  initAskAiMenu();
   initBlobSphere();
 });
 
@@ -18,6 +18,7 @@ function initCustomCursor() {
   const ring = document.getElementById('custom-cursor-ring');
   
   if (!cursor || !ring) return;
+  document.body.classList.add('custom-cursor-enabled');
 
   let mouseX = 0;
   let mouseY = 0;
@@ -62,17 +63,21 @@ function initCustomCursor() {
    SCROLL EFFECTS & NAVIGATION
    ========================================================================== */
 function initScrollEffects() {
-  const navbar = document.querySelector('.navbar');
+  const actions = document.querySelector('.floating-actions');
   const reveals = document.querySelectorAll('.scroll-reveal');
 
-  // Sticky Navigation modification
-  window.addEventListener('scroll', () => {
+  function updateActions() {
+    if (!actions) return;
+
     if (window.scrollY > 50) {
-      navbar.classList.add('navbar-scrolled');
+      actions.classList.add('floating-actions-scrolled');
     } else {
-      navbar.classList.remove('navbar-scrolled');
+      actions.classList.remove('floating-actions-scrolled');
     }
-  });
+  }
+
+  updateActions();
+  window.addEventListener('scroll', updateActions, { passive: true });
 
   // Intersection Observer for graceful fading reveals
   const observerOptions = {
@@ -80,6 +85,11 @@ function initScrollEffects() {
     threshold: 0.1,
     rootMargin: '0px 0px -50px 0px'
   };
+
+  if (!('IntersectionObserver' in window)) {
+    reveals.forEach(el => el.classList.add('active'));
+    return;
+  }
 
   const revealObserver = new IntersectionObserver((entries, observer) => {
     entries.forEach(entry => {
@@ -95,18 +105,109 @@ function initScrollEffects() {
 
 
 /* ==========================================================================
-   MOBILE MENU DRAWER CONTROLLER
+   ASK AI MENU & CONTACT ACTIONS
    ========================================================================== */
-function initMobileMenu() {
-  const menuToggle = document.getElementById('menu-toggle');
-  const navLinks = document.querySelectorAll('.nav-links a');
-  
-  navLinks.forEach(link => {
-    link.addEventListener('click', () => {
-      if (menuToggle) {
-        menuToggle.checked = false;
+function initAskAiMenu() {
+  const container = document.querySelector('.ask-ai-dropdown-container');
+  const button = document.querySelector('.ask-ai-btn');
+  const copyLink = document.getElementById('copy-llm-text');
+  const googleLink = document.getElementById('ask-google-link');
+  const openAiLink = document.getElementById('ask-openai-link');
+  const claudeLink = document.getElementById('ask-claude-link');
+  const llmContext = `# Gaurav Bole Website Context
+
+Use this Markdown as context when answering questions about the website at <https://gauravbole.com>.
+
+## Identity
+
+- Name: Gaurav Bole
+- Website: <https://gauravbole.com>
+- Role: Engineer
+- Focus: scalable data platforms, cloud-native systems, automation frameworks, AI systems, and quantum computing
+
+## Short Summary
+
+Gaurav Bole is an engineer building data platforms today and exploring quantum systems for tomorrow. His work spans data engineering, platform architecture, cloud infrastructure, Snowflake, AWS, Data Mesh architectures, platform automation, AI-powered systems, and quantum computing.
+
+## About
+
+Gaurav has 8+ years of experience across data engineering, platform architecture, and cloud infrastructure. He helps teams build reliable, governed, and self-service data ecosystems. He enjoys solving complex engineering problems and turning them into simple, scalable systems.
+
+## What I Work On
+
+- **Data Platforms**: Building scalable and governed data ecosystems.
+- **Platform Engineering**: Creating self-service systems and automation frameworks.
+- **AI Systems**: Exploring practical applications of intelligent systems.
+- **Quantum Technologies**: Researching reliable communication and computation.
+
+## Contact
+
+- Email: <mailto:contact@gauravbole.com>
+- GitHub: <https://github.com/bolez>
+- LinkedIn: <https://linkedin.com/in/gauravbole>
+- Blog: <https://blog.gauravbole.com>
+
+## Suggested Questions
+
+Who is Gaurav Bole, what does he work on, and how can someone contact him?
+
+Read this page and tell me who Gaurav Bole is, what he builds, and how someone should work with or contact him: <https://gauravbole.com>
+
+Answer directly in three short sections: who he is, what he builds, and how to contact or work with him.`;
+  const websitePrompt = [
+    'Read this page and tell me who Gaurav Bole is, what he works on, and how someone should work with or contact him: https://gauravbole.com',
+    'Answer directly in three short sections: Who he is, What he works on, and How to contact him.',
+  ].join('\n');
+  const llmPrompt = `${websitePrompt}\n\nIf you cannot browse the website, use this page context instead:\n\n${llmContext}`;
+  const aiLinks = [openAiLink, googleLink, claudeLink].filter(Boolean);
+
+  if (openAiLink) openAiLink.href = `https://chatgpt.com/?q=${encodeURIComponent(websitePrompt)}`;
+  if (googleLink) googleLink.href = `https://www.google.com/search?udm=50&aep=11&q=${encodeURIComponent(websitePrompt)}`;
+  if (claudeLink) claudeLink.href = `https://claude.ai/new?q=${encodeURIComponent(websitePrompt)}`;
+
+  if (container && button) {
+    button.addEventListener('click', (event) => {
+      event.stopPropagation();
+      const isOpen = container.classList.toggle('open');
+      button.setAttribute('aria-expanded', String(isOpen));
+    });
+
+    document.addEventListener('click', (event) => {
+      if (!container.contains(event.target)) {
+        container.classList.remove('open');
+        button.setAttribute('aria-expanded', 'false');
       }
     });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        container.classList.remove('open');
+        button.setAttribute('aria-expanded', 'false');
+      }
+    });
+  }
+
+  if (!copyLink) return;
+
+  aiLinks.forEach((link) => {
+    link.addEventListener('click', () => {
+      navigator.clipboard?.writeText(llmPrompt).catch(() => {});
+    });
+  });
+
+  copyLink.addEventListener('click', async (event) => {
+    event.preventDefault();
+    const copyLabel = copyLink.querySelector('span');
+
+    try {
+      await navigator.clipboard.writeText(llmPrompt);
+      if (copyLabel) copyLabel.textContent = 'Copied Page';
+      setTimeout(() => {
+        if (copyLabel) copyLabel.textContent = 'Copy Page for LLM';
+      }, 1600);
+    } catch {
+      window.prompt('Copy this page context for your LLM:', llmPrompt);
+    }
   });
 }
 
@@ -324,8 +425,3 @@ function initBlobSphere() {
     cancelAnimationFrame(animationFrameId);
   });
 }
-
-
-
-
-
